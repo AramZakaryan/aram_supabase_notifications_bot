@@ -1,8 +1,8 @@
 # 03 · Random joke
 
-[User scenario](../use-cases/user/uc-joke.png) · [Service sequence](../use-cases/uc-joke.png) · [Components](../c4/components-joke.png) · [Technical sequence](../../.agents/joke-request-without-queue.png)
+[User scenario](../use-cases/user/uc-joke.png) · [Service sequence](../use-cases/uc-joke.png) · [Components](../c4/components.puml) · [Technical sequence](../../.agents/joke-request-without-queue.png)
 
-English translation of the week 2 business requirements (3 December 2026), adapted to the existing bot. See [weather](../spec/02-weather.md) and [dog photos](04-dog.md).
+English translation of the week 2 business requirements (3 December 2026), adapted to the existing bot. See [weather](02-weather.md) and [dog photos](04-dog.md).
 
 ## Goal and scope
 

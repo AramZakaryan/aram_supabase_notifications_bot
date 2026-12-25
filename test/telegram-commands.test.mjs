@@ -1,5 +1,6 @@
+import health from "../supabase/functions/health/index.ts";
 import assert from "node:assert/strict";
-import bot from "../supabase/functions/notifications-bot/index.ts";
+import bot from "../supabase/functions/telegram-webhook/index.ts";
 
 function test(name, run) {
   Deno.test(name, async () => {
@@ -19,7 +20,7 @@ function test(name, run) {
   });
 }
 
-Deno.env.set("TELEGRAM_WEBHOOK_SECRET", "test-secret");
+Deno.env.set("WEBHOOK_SECRET", "test-secret");
 function fixture(t, provider, telegram) {
   let nextId = 1;
   const logs = [];
@@ -44,7 +45,7 @@ function fixture(t, provider, telegram) {
   });
   function update(fields, secret = "test-secret") {
     return bot.fetch(
-      new Request("http://localhost/functions/v1/notifications-bot", {
+      new Request("http://localhost/functions/v1/telegram-webhook", {
         method: "POST",
         headers: { "X-Telegram-Bot-Api-Secret-Token": secret },
         body: JSON.stringify({ update_id: nextId++, ...fields }),
@@ -62,7 +63,7 @@ function fixture(t, provider, telegram) {
   return { update, message, requests, replies, calls, logs };
 }
 
-Deno.env.set("TELEGRAM_BOT_TOKEN", "test");
+Deno.env.set("TELEGRAM_TOKEN", "test");
 Deno.env.set("TELEGRAM_BOT_USERNAME", "MyBot");
 Deno.env.set("WEATHER_API_KEY", "test-key");
 
@@ -564,37 +565,42 @@ test("an outage during both photo and fallback delivery is acknowledged without 
   assert.doesNotMatch(f.logs.join(""), /sensitive-details/);
 });
 
-Deno.test("serves health and echo via the function URL", async () => {
-  const base = "http://localhost/functions/v1/notifications-bot";
-  const health = await bot.fetch(new Request(base + "/health"));
-  assert.deepEqual(await health.json(), { status: "ok" });
-  const echo = await bot.fetch(new Request(base + "/echo?text=hello"));
-  assert.deepEqual(await echo.json(), { text: "hello" });
-  assert.equal((await bot.fetch(new Request(base + "/echo"))).status, 400);
-  assert.equal((await bot.fetch(new Request(base))).status, 405);
-});
-
-Deno.test("protects both webhook paths and rejects malformed updates", async () => {
-  for (
-    const path of ["/notifications-bot", "/notifications-bot/telegram/webhook"]
-  ) {
-    const post = (secret, body) =>
-      bot.fetch(
-        new Request("http://localhost" + path, {
-          method: "POST",
-          body,
-          headers: secret ? { "X-Telegram-Bot-Api-Secret-Token": secret } : {},
-        }),
-      );
-    assert.equal((await post("", "{}")).status, 403);
-    assert.equal((await post("test-secret", "{")).status, 400);
-    assert.equal((await post("test-secret", "{}")).status, 400);
-    assert.equal((await post("test-secret", '{"update_id":1}')).status, 200);
-    Deno.env.delete("TELEGRAM_WEBHOOK_SECRET");
-    try {
-      assert.equal((await post("", "{}")).status, 503);
-    } finally {
-      Deno.env.set("TELEGRAM_WEBHOOK_SECRET", "test-secret");
-    }
+Deno.test(
+  "health works without permissions",
+  { permissions: "none" },
+  async () => {
+    const url = "http://localhost/functions/v1/health";
+    const result = await health.fetch(new Request(url));
+    assert.equal(result.status, 200);
+    assert.deepEqual(await result.json(), { status: "ok" });
+    assert.equal(
+      (await health.fetch(new Request(url, { method: "POST" }))).status,
+      405,
+    );
+  },
+);
+Deno.test("protects the webhook and rejects malformed updates", async () => {
+  const path = "/functions/v1/telegram-webhook";
+  assert.equal(
+    (await bot.fetch(new Request("http://localhost" + path))).status,
+    405,
+  );
+  const post = (secret, body) =>
+    bot.fetch(
+      new Request("http://localhost" + path, {
+        method: "POST",
+        body,
+        headers: secret ? { "X-Telegram-Bot-Api-Secret-Token": secret } : {},
+      }),
+    );
+  assert.equal((await post("", "{}")).status, 403);
+  assert.equal((await post("test-secret", "{")).status, 400);
+  assert.equal((await post("test-secret", "{}")).status, 400);
+  assert.equal((await post("test-secret", '{"update_id":1}')).status, 200);
+  Deno.env.delete("WEBHOOK_SECRET");
+  try {
+    assert.equal((await post("", "{}")).status, 503);
+  } finally {
+    Deno.env.set("WEBHOOK_SECRET", "test-secret");
   }
 });

@@ -1,0 +1,22 @@
+@startuml
+title Hosted production
+actor Operator
+cloud "Telegram — production bot" as tg
+node "Hosted Supabase project" {
+ component "HTTPS gateway" as gateway
+ node "Edge Functions" {
+  component "health" as h
+  component "set-webhook" as reg
+  component "telegram-webhook" as hook
+ }
+}
+Operator --> gateway : GET health or admin POST
+gateway --> h
+gateway --> reg
+gateway --> hook
+reg --> tg : compare URL and set callback
+tg --> gateway : HTTPS update with secret
+hook --> tg : replies
+cloud "External data providers" as providers
+hook --> providers : HTTPS
+@enduml

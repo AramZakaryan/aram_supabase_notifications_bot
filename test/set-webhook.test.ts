@@ -31,8 +31,9 @@ Deno.test("rejects missing configuration, wrong methods and unauthorized request
 
 Deno.test("task calls the admin endpoint and registers only the fixed bot URL", async () => {
   Deno.env.set("WEBHOOK_ADMIN_SECRET", "admin");
-  Deno.env.set("TELEGRAM_BOT_TOKEN", "fake");
-  Deno.env.set("TELEGRAM_WEBHOOK_SECRET", "telegram");
+  Deno.env.set("TELEGRAM_TOKEN", "fake");
+  Deno.env.set("WEBHOOK_SECRET", "telegram");
+  Deno.env.set("PUBLIC_URL", new URL(base).origin);
   const original = globalThis.fetch;
   const requests: Request[] = [];
   try {
@@ -40,11 +41,12 @@ Deno.test("task calls the admin endpoint and registers only the fixed bot URL", 
       const req = new Request(input, init);
       requests.push(req);
       if (requests.length === 1) return handler.fetch(req);
-      return Promise.resolve(Response.json({ ok: true }));
+      return Promise.resolve(Response.json({ ok: true, result: { url: "" } }));
     };
-    assert.equal(await registerWebhook(), base + "notifications-bot");
-    assert.equal(requests.length, 2);
-    const [admin, telegram] = requests;
+    assert.equal(await registerWebhook(), base + "telegram-webhook");
+    assert.equal(requests.length, 3);
+    const [admin, info, telegram] = requests;
+    assert.match(info.url, /getWebhookInfo$/);
     assert.equal(admin.url, endpoint);
     assert.equal(admin.method, "POST");
     assert.equal(admin.headers.get("X-Webhook-Admin-Secret"), "admin");
@@ -53,7 +55,7 @@ Deno.test("task calls the admin endpoint and registers only the fixed bot URL", 
     assert.deepEqual(
       Object.fromEntries(new URLSearchParams(await telegram.text())),
       {
-        url: base + "notifications-bot",
+        url: base + "telegram-webhook",
         secret_token: "telegram",
         allowed_updates: '["message"]',
       },

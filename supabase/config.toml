@@ -1,0 +1,56 @@
+project_id = "aram_supabase_notifications_bot_week3"
+
+[api]
+enabled = false
+port = 55321
+
+[db]
+port = 55322
+shadow_port = 55320
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[realtime]
+enabled = false
+
+# The minimal start task excludes Studio and Storage.
+[studio]
+enabled = true
+port = 55323
+
+[storage]
+enabled = true
+
+[local_smtp]
+enabled = false
+port = 55324
+
+[auth]
+enabled = false
+
+[analytics]
+enabled = false
+port = 55327
+
+[edge_runtime]
+enabled = true
+policy = "per_worker"
+inspector_port = 8183
+deno_version = 2
+
+[functions.telegram-webhook]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/telegram-webhook/index.ts"
+
+[functions.set-webhook]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/set-webhook/index.ts"
+
+[functions.health]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/health/index.ts"

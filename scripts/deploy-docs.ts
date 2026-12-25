@@ -2,7 +2,7 @@ import { Buffer } from "node:buffer";
 
 const project = "raloebdeejwrxijipnij";
 const local = Deno.args.includes("--local");
-const localOrigin = "http://127.0.0.1:54321";
+const localOrigin = "http://127.0.0.1:55321";
 const storage = (local ? localOrigin : `https://${project}.supabase.co`) +
   "/storage/v1";
 const bucket = "project-docs";
@@ -68,7 +68,7 @@ async function localHeaders(): Promise<Record<string, string>> {
   // With Auth disabled, CLI status omits the local service role key.
   const key = status.SERVICE_ROLE_KEY || (await output("docker", [
     "exec",
-    "supabase_studio_aram_supabase_notifications_bot",
+    "supabase_studio_aram_supabase_notifications_bot_week3",
     "printenv",
     "SUPABASE_SERVICE_KEY",
   ])).trim();
@@ -141,7 +141,7 @@ async function deploy(paths: string[]) {
         ? "text/markdown"
         : path === "deno.json"
         ? "application/json"
-        : /\.(mmd|sh|ts)$/i.test(path)
+        : /\.(mmd|puml|toml|ts)$/i.test(path)
         ? "text/plain"
         : "application/octet-stream";
       const result = await request("/object/" + name, {

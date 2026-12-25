@@ -28,13 +28,7 @@ If a city is unknown, show “Couldn't find the city “<city>”.” for that s
 
 ## Implementation
 
-Presentation parses the command, requests the typing indicator, formats the final text and calls the Telegram adapter. Application validates the pair, starts the two distinct weather lookups concurrently and returns each outcome and any differences as data. Reuse the existing WeatherAPI adapter, API key and city validation. No database or additional provider is required.
-
-Update both versions of the greeting (with and without a first name) to mention weather comparison and show `/compare Paris | London` alongside the existing examples. Append this line to the default command list:
-
-```text
-/compare <first city> | <second city> — compare weather, e.g. /compare Paris | London
-```
+Presentation parses the command, requests a typing action and formats the result. Application validates both names, fetches distinct cities concurrently and computes differences. The delivery use case sends the reply through the Telegram adapter. The greeting includes a comparison example and the Russian help lists /compare.
 
 ## Acceptance criteria
 
@@ -53,4 +47,4 @@ Use mocked readings and failures in acceptance tests so results are independent 
 
 ## Diagrams
 
-[User scenario](../use-cases/user/uc-compare-weather.png) · [Command components](../c4/components-commands.png) · [Technical sequence](../../.agents/weather-comparison-without-queue.png)
+[User scenario](../use-cases/user/uc-compare-weather.png) · [Command components](../c4/components.puml) · [Technical sequence](../../.agents/weather-comparison-without-queue.png)

@@ -1,0 +1,25 @@
+@startuml
+!include <C4/C4_Component>
+title Telegram webhook — components
+System_Ext(tg, "Telegram Bot API")
+System_Ext(providers, "Frankfurter, WeatherAPI.com, JokeAPI and Dog CEO")
+Container_Boundary(hook, "telegram-webhook") {
+ Component(entry, "HTTP handler", "Edge Function", "Checks method, secret, update and chat")
+ Component(router, "Command router", "Presentation", "Parses text, arguments and mentions")
+ Component(format, "Presenters", "Presentation", "Format replies and fallback text")
+ Component(usecases, "Conversion, weather, comparison, jokes and photos", "Application", "Validate inputs and compute outcomes")
+ Component(delivery, "Delivery", "Application", "Typing, topic routing and photo fallback")
+ Component(apis, "Provider clients", "Adapters", "Validate remote responses and enforce timeouts")
+ Component(client, "Telegram client", "Adapter", "Splits long text and calls Bot API")
+}
+Rel(tg, entry, "POST")
+Rel(entry, router, "Text, first name and typing callback")
+Rel(router, usecases, "Calls selected use case")
+Rel(router, format, "Formats outcome")
+Rel(entry, format, "Gets photo fallback")
+Rel(entry, delivery, "Requests typing or delivery")
+Rel(delivery, client, "Sends to chat and topic")
+Rel(client, tg, "HTTPS")
+Rel(usecases, apis, "Requests data")
+Rel(apis, providers, "HTTPS")
+@enduml

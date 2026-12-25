@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Container>
+title Notifications bot — logical containers
+Person(operator, "Operator")
+System_Ext(tg, "Telegram Bot API")
+System_Ext(providers, "Frankfurter, WeatherAPI.com, JokeAPI and Dog CEO")
+System_Boundary(bot, "Supabase Edge Functions") {
+ Container(h, "health", "Deno", "Returns a static JSON status")
+ Container(reg, "set-webhook", "Deno", "Checks operator credentials and synchronizes the callback")
+ Container(hook, "telegram-webhook", "Deno", "Checks Telegram secret, routes commands and delivers replies")
+}
+Rel(operator, h, "GET")
+Rel(operator, reg, "Authenticated POST")
+Rel(reg, tg, "Checks URL and registers changes")
+Rel(tg, hook, "POST update with secret")
+Rel(hook, tg, "Typing, text and photos")
+Rel(hook, providers, "HTTPS lookups")
+@enduml

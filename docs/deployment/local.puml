@@ -1,0 +1,26 @@
+@startuml
+title Local development
+cloud "Telegram — development bot" as tg
+node "Developer machine" {
+ component "deno task dev:start" as dev
+ component "Tailscale Funnel :8443" as funnel
+ node "Docker" {
+  component "Kong :55321" as gateway
+  node "Edge Runtime" {
+   component "telegram-webhook" as hook
+   component "health" as h
+   component "set-webhook" as reg
+  }
+  database "CLI PostgreSQL :55322" as db
+ }
+}
+dev --> funnel : publish two routes
+dev --> gateway : POST set-webhook on loopback
+tg --> funnel : HTTPS webhook
+funnel --> gateway : health and telegram-webhook only
+gateway --> hook
+gateway --> h
+gateway --> reg
+reg --> tg : verify identity and sync URL
+hook --> tg : replies
+@enduml

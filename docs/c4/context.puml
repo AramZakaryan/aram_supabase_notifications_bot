@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Context>
+title Notifications bot — system context
+Person(user, "Telegram user")
+Person(operator, "Operator")
+System(bot, "Notifications bot", "Answers commands and delivers text or photos")
+System_Ext(tg, "Telegram", "Bot API and clients")
+System_Ext(rates, "Frankfurter")
+System_Ext(weather, "WeatherAPI.com")
+System_Ext(jokes, "JokeAPI")
+System_Ext(dogs, "Dog CEO")
+Rel(user, tg, "Sends messages and reads replies")
+Rel(tg, bot, "Delivers updates", "HTTPS")
+Rel(bot, tg, "Registers webhook and sends replies", "HTTPS")
+Rel(operator, bot, "Checks health and authorizes registration")
+Rel(bot, rates, "Looks up exchange rates")
+Rel(bot, weather, "Requests conditions")
+Rel(bot, jokes, "Requests safe jokes")
+Rel(bot, dogs, "Requests image URLs")
+@enduml

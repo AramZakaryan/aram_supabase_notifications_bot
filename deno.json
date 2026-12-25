@@ -1,26 +1,120 @@
 {
   "tasks": {
-    "start": "deno run --allow-run=supabase --allow-read=.env.local scripts/local.ts start",
-    "stop": "deno run --allow-run=supabase scripts/local.ts stop",
-    "restart": "deno run --allow-run=supabase --allow-read=.env.local scripts/local.ts restart",
-    "status": "docker ps -a --filter label=com.supabase.cli.project=aram_supabase_notifications_bot --format 'table {{.Names}}\\t{{.Status}}'",
-    "supabase:start": "supabase start",
-    "supabase:stop": "supabase stop",
-    "functions:start": "supabase functions serve --env-file .env.local",
-    "functions:stop": "docker stop supabase_edge_runtime_aram_supabase_notifications_bot",
-    "functions:logs": "docker logs --tail 50 --follow supabase_edge_runtime_aram_supabase_notifications_bot",
-    "health": "curl -fsS http://127.0.0.1:54321/functions/v1/notifications-bot/health",
-    "tunnel:daemon": "deno run --allow-run=tailscale,tailscaled --allow-sys=uid --allow-read=/tmp/tailscaled.sock --allow-env=HOME --allow-write=\"$HOME/.local/share/tailscale\" scripts/tunnel.ts daemon",
-    "tunnel:up": "deno run --allow-run=tailscale --allow-sys=uid --allow-read=/tmp/tailscaled.sock scripts/tunnel.ts up",
-    "tunnel:start": "deno run --allow-run=tailscale --allow-sys=uid --allow-read=/tmp/tailscaled.sock --allow-net=127.0.0.1:54321 scripts/tunnel.ts start",
-    "tunnel:status": "deno run --allow-run=tailscale --allow-sys=uid --allow-read=/tmp/tailscaled.sock scripts/tunnel.ts status",
-    "tunnel:health": "deno run --allow-run=tailscale,curl --allow-sys=uid --allow-read=/tmp/tailscaled.sock scripts/tunnel.ts health",
-    "tunnel:stop": "deno run --allow-run=tailscale --allow-sys=uid --allow-read=/tmp/tailscaled.sock scripts/tunnel.ts stop",
-    "tunnel:shutdown": "deno run --allow-run=tailscale,lsof,ps,kill --allow-sys=uid --allow-read=/tmp/tailscaled.sock --allow-env=HOME scripts/tunnel.ts shutdown",
-    "docs:local": "deno run --allow-read=. --allow-run=git,supabase,docker --allow-net=127.0.0.1:54321 scripts/deploy-docs.ts --local",
-    "docs:deploy": "deno run --allow-read=. --allow-run=git,supabase --allow-net=raloebdeejwrxijipnij.supabase.co scripts/deploy-docs.ts",
-    "deploy": "supabase functions deploy --use-api",
-    "webhook": "deno run --env-file=.env --allow-env=WEBHOOK_ADMIN_SECRET --allow-net=raloebdeejwrxijipnij.supabase.co scripts/webhook.ts",
-    "test": "deno test --allow-env=TELEGRAM_BOT_TOKEN,TELEGRAM_WEBHOOK_SECRET,TELEGRAM_BOT_USERNAME,WEATHER_API_KEY,WEBHOOK_ADMIN_SECRET test/"
+    "start": {
+      "description": "Start local services and serve functions without changing Funnel",
+      "command": "deno run --allow-run=deno,supabase --allow-read=.env.local scripts/local.ts start"
+    },
+    "stop": {
+      "description": "Stop local Supabase only",
+      "command": "supabase stop"
+    },
+    "restart": {
+      "description": "Restart local services without changing Funnel",
+      "command": "deno run --allow-run=deno,supabase --allow-read=.env.local scripts/local.ts restart"
+    },
+    "status": {
+      "description": "List Week 3 containers",
+      "command": "docker ps -a --filter label=com.supabase.cli.project=aram_supabase_notifications_bot_week3 --format 'table {{.Names}}\\t{{.Status}}'"
+    },
+    "supabase:start": {
+      "description": "Start minimal Docker stack",
+      "command": "supabase start --exclude gotrue,realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,studio,logflare,vector,supavisor"
+    },
+    "supabase:stop": {
+      "description": "Stop the stack, keeping volumes",
+      "command": "supabase stop"
+    },
+    "functions:start": {
+      "description": "Serve functions with hot reload",
+      "command": "deno run --allow-run=deno,supabase --allow-read=.env.local scripts/local.ts serve"
+    },
+    "functions:stop": {
+      "description": "Stop the function runtime",
+      "command": "docker stop supabase_edge_runtime_aram_supabase_notifications_bot_week3"
+    },
+    "functions:logs": {
+      "description": "Follow function logs",
+      "command": "docker logs --tail 50 --follow supabase_edge_runtime_aram_supabase_notifications_bot_week3"
+    },
+    "health": {
+      "description": "Probe local health",
+      "command": "curl -fsS http://127.0.0.1:55321/functions/v1/health"
+    },
+    "tunnel:daemon": {
+      "description": "Run userspace daemon in foreground",
+      "command": "deno run --allow-run=tailscale,tailscaled --allow-sys=uid --allow-read=/tmp/tailscaled.sock --allow-env=HOME --allow-write=\"$HOME/.local/share/tailscale\" scripts/tunnel.ts daemon"
+    },
+    "tunnel:up": {
+      "description": "Connect Tailscale",
+      "command": "deno run --allow-run=tailscale --allow-sys=uid --allow-read=/tmp/tailscaled.sock scripts/tunnel.ts up"
+    },
+    "tunnel:start": {
+      "description": "Publish webhook and health on 8443",
+      "command": "deno run --allow-run=deno,supabase,tailscale,tailscaled --allow-sys=uid --allow-read=.env.local,/tmp/tailscaled.sock --allow-env=HOME --allow-write=\"$HOME/.local/share/tailscale\" --allow-net=127.0.0.1:55321 scripts/tunnel.ts start"
+    },
+    "tunnel:status": {
+      "description": "Inspect Funnel",
+      "command": "deno run --allow-run=tailscale --allow-sys=uid --allow-read=/tmp/tailscaled.sock scripts/tunnel.ts status"
+    },
+    "tunnel:health": {
+      "description": "Probe public health",
+      "command": "deno run --allow-run=tailscale,curl --allow-sys=uid --allow-read=/tmp/tailscaled.sock scripts/tunnel.ts health"
+    },
+    "tunnel:stop": {
+      "description": "Remove Week 3 routes only",
+      "command": "deno run --allow-run=tailscale --allow-sys=uid --allow-read=/tmp/tailscaled.sock scripts/tunnel.ts stop"
+    },
+    "tunnel:shutdown": {
+      "description": "Stop routes and shut down an unused project daemon",
+      "command": "deno run --allow-run=tailscale,lsof,ps,kill --allow-sys=uid --allow-read=/tmp/tailscaled.sock --allow-env=HOME scripts/tunnel.ts shutdown"
+    },
+    "docs:local": {
+      "description": "Upload project to local private Storage",
+      "command": "deno run --allow-read=. --allow-run=git,supabase,docker --allow-net=127.0.0.1:55321 scripts/deploy-docs.ts --local"
+    },
+    "docs:deploy": {
+      "description": "Upload documentation to hosted Storage",
+      "command": "deno run --allow-read=. --allow-run=git,supabase --allow-net=raloebdeejwrxijipnij.supabase.co scripts/deploy-docs.ts"
+    },
+    "deploy": {
+      "description": "Deploy functions to the production project",
+      "command": "supabase functions deploy --use-api --remote=raloebdeejwrxijipnij"
+    },
+    "webhook": {
+      "description": "Register the hosted webhook",
+      "command": "deno run --env-file=.env --allow-env=WEBHOOK_ADMIN_SECRET --allow-net=raloebdeejwrxijipnij.supabase.co scripts/webhook.ts"
+    },
+    "test": {
+      "description": "Run offline tests",
+      "command": "deno test --allow-env=TELEGRAM_TOKEN,DEV_TELEGRAM_TOKEN,PRODUCTION_BOT_ID,PUBLIC_URL,WEBHOOK_SECRET,TELEGRAM_BOT_USERNAME,WEATHER_API_KEY,WEBHOOK_ADMIN_SECRET test/"
+    },
+    "dev:start": {
+      "description": "Start Docker, hot reload, Funnel and sync the dev webhook",
+      "command": "deno run --allow-run=deno,supabase,tailscale,tailscaled --allow-sys=uid --allow-read=.env.local,/tmp/tailscaled.sock --allow-env=HOME --allow-write=\"$HOME/.local/share/tailscale\" --allow-net=127.0.0.1:55321 scripts/local.ts dev"
+    },
+    "dev:stop": {
+      "description": "Stop Supabase independently of Funnel",
+      "command": "deno task stop"
+    },
+    "dev:stack": {
+      "description": "Start minimal services",
+      "command": "deno task supabase:start"
+    },
+    "dev:tunnel": {
+      "description": "Open the development tunnel",
+      "command": "deno task tunnel:start"
+    },
+    "dev:webhook": {
+      "description": "Sync the development webhook",
+      "command": "deno run --allow-run=deno,supabase,tailscale,tailscaled --allow-sys=uid --allow-read=.env.local,/tmp/tailscaled.sock --allow-env=HOME --allow-write=\"$HOME/.local/share/tailscale\" --allow-net=127.0.0.1:55321 scripts/local.ts register"
+    },
+    "dev:functions": {
+      "description": "Serve development functions with hot reload",
+      "command": "deno task functions:start"
+    },
+    "dev:storage": {
+      "description": "Start optional Studio and Storage on a stopped stack",
+      "command": "supabase start"
+    }
   }
 }

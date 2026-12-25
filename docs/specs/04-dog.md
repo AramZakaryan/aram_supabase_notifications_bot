@@ -1,6 +1,6 @@
 # 04 · Random dog photo
 
-[User scenario](../use-cases/user/uc-dog.png) · [Service sequence](../use-cases/uc-dog.png) · [Components](../c4/components-dog.png) · [Technical sequence](../../.agents/dog-request-without-queue.png)
+[User scenario](../use-cases/user/uc-dog.png) · [Service sequence](../use-cases/uc-dog.png) · [Components](../c4/components.puml) · [Technical sequence](../../.agents/dog-request-without-queue.png)
 
 English translation of the week 2 business requirements (3 December 2026), adapted to the existing bot. See [jokes](03-joke.md).
 

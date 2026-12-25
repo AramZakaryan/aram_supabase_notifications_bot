@@ -1,9 +1,9 @@
 import { setTimeout as delay } from "node:timers/promises";
 
 const socket = "/tmp/tailscaled.sock";
-const origin = "http://127.0.0.1:54321";
-const bot = "/functions/v1/notifications-bot";
-const admin = "/functions/v1/set-webhook";
+const origin = "http://127.0.0.1:55321";
+const bot = "/functions/v1/telegram-webhook";
+const healthPath = "/functions/v1/health";
 
 function hasSocket() {
   try {
@@ -68,23 +68,23 @@ export function planRoutes(
   host: string,
   action: "start" | "stop",
 ) {
-  const key = host + ":443";
+  const key = host + ":8443";
   const handlers = config.Web?.[key]?.Handlers ?? {};
   const enabled = config.AllowFunnel?.[key] === true;
   if (action === "stop" && !enabled) return [];
   for (const [path, handler] of Object.entries(handlers)) {
-    if (path === bot || path === admin) {
+    if (path === bot || path === healthPath) {
       if (handler.Proxy !== origin + path) {
         throw new Error("Conflicting route " + path);
       }
     } else if (action === "start") {
       // Enabling Funnel makes every handler on the listener public.
-      throw new Error("Other HTTPS handlers found on port 443");
+      throw new Error("Other HTTPS handlers found on port 8443");
     }
   }
   return action === "start"
-    ? [bot, admin].filter((path) => !enabled || !handlers[path])
-    : [admin, bot].filter((path) => handlers[path]);
+    ? [bot, healthPath].filter((path) => !enabled || !handlers[path])
+    : [healthPath, bot].filter((path) => handlers[path]);
 }
 
 async function checkLocal() {
@@ -93,18 +93,26 @@ async function checkLocal() {
       redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
-  const health = await get(bot + "/health");
+  const health = await get(healthPath);
   if (!health.ok || (await health.json()).status !== "ok") {
     throw new Error("Bot is not ready");
   }
-  const response = await get(admin);
+  const response = await get(bot);
   await response.body?.cancel();
   if (response.status !== 405) {
-    throw new Error("Unexpected set-webhook response");
+    throw new Error("Unexpected telegram-webhook response");
   }
 }
 
-async function tunnel(action: string) {
+export async function tunnel(action: string): Promise<void | string> {
+  if (action === "start") {
+    if (!hasSocket()) {
+      const daemon = startDaemon();
+      daemon.unref();
+      for (let i = 0; i < 100 && !hasSocket(); i++) await delay(200);
+    }
+    await tunnel("up");
+  }
   if (action === "shutdown") return shutdown();
   if (action === "daemon") {
     const status = await startDaemon().status;
@@ -115,9 +123,8 @@ async function tunnel(action: string) {
   const state = JSON.parse(await ts("status", "--json"));
   if (action === "up") {
     if (state.BackendState !== "Running") {
-      console.log(await ts("funnel", "status"));
       const child = new Deno.Command("tailscale", {
-        args: ["--socket=" + socket, "up", "--hostname=aramzakaryanmac"],
+        args: ["--socket=" + socket, "up"],
       }).spawn();
       if (!(await child.status).success) {
         throw new Error("Tailscale connection failed");
@@ -129,6 +136,7 @@ async function tunnel(action: string) {
   if (state.BackendState !== "Running" || !host) {
     throw new Error("Run deno task tunnel:up first.");
   }
+  if (action === "origin") return "https://" + host + ":8443";
   if (action === "health") {
     return console.log(
       await output(
@@ -136,7 +144,7 @@ async function tunnel(action: string) {
         "-fsS",
         "--max-time",
         "10",
-        "https://" + host + bot + "/health",
+        "https://" + host + ":8443" + healthPath,
       ),
     );
   }
@@ -151,10 +159,16 @@ async function tunnel(action: string) {
   if (action === "start") await checkLocal();
   for (const path of routes) {
     if (action === "start") {
-      console.log("Publishing https://" + host + path);
-      await ts("funnel", "--bg", "--set-path=" + path, origin + path);
+      console.log("Publishing https://" + host + ":8443" + path);
+      await ts(
+        "funnel",
+        "--bg",
+        "--https=8443",
+        "--set-path=" + path,
+        origin + path,
+      );
     } else {
-      await ts("funnel", "--https=443", "--set-path=" + path, "off");
+      await ts("funnel", "--https=8443", "--set-path=" + path, "off");
     }
   }
   console.log(await ts("funnel", "status"));
