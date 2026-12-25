@@ -1,5 +1,6 @@
 {
   "tasks": {
+    "docs:deploy": "deno run --allow-read=. --allow-run=git,supabase --allow-net=raloebdeejwrxijipnij.supabase.co scripts/deploy-docs.ts",
     "deploy": "supabase functions deploy --use-api",
     "webhook": "deno run --env-file=.env --allow-env=WEBHOOK_ADMIN_SECRET --allow-net=raloebdeejwrxijipnij.supabase.co scripts/webhook.ts",
     "test": "deno test --allow-env=TELEGRAM_BOT_TOKEN,TELEGRAM_WEBHOOK_SECRET,TELEGRAM_BOT_USERNAME,WEATHER_API_KEY,WEBHOOK_ADMIN_SECRET test/"

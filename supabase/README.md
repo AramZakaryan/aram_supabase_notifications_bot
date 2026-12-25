@@ -59,3 +59,11 @@ All routes below start with `/functions/v1/`. [config.jsonc](config.jsonc) disab
 | `POST set-webhook` | Verify the admin header and register the fixed callback. |
 
 The [Telegram handler](src/presentation/telegram.ts) ignores edits and acknowledges valid updates even when reply delivery fails. Check **notifications-bot → Logs** for delivery failures by update ID.
+
+## Documentation storage
+
+The [upload script](../scripts/deploy-docs.ts) targets the existing private `project-docs` bucket in `raloebdeejwrxijipnij`. Use an authenticated Supabase CLI 3 session with permission to read project API keys. The script obtains the default secret key in memory. Do not put that key in source control or in the bot configuration.
+
+1. Review `deno task docs:deploy --dry-run` from the repository root. The list includes tracked and non-ignored untracked Markdown files plus files under `docs/` and `.agents/`. Review new files for sensitive information before uploading.
+2. Run `deno task docs:deploy` to upload the working copies at their repository-relative paths. The task checks that the bucket is private, overwrites matching objects and verifies each upload by reading it back. It leaves remote-only objects intact.
+3. Browse **Storage → project-docs** in the Dashboard. If a transfer fails, correct the error and rerun the task. This task runs independently of Edge Function deployment and Telegram registration.

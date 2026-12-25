@@ -20,6 +20,10 @@ See the [Supabase setup guide](supabase/README.md) for secrets, project selectio
 - `deno task deploy` deploys the functions to the linked Supabase project.
 - `deno task webhook` calls the deployed registration function. **This changes the live Telegram webhook.** Run it after initial deployment or a change to the bot, callback URL or Telegram webhook secret. Routine code updates do not require registration.
 
+## Documentation mirror
+
+Run `deno task docs:deploy --dry-run` to list files locally. Run `deno task docs:deploy` to upload and verify them in the private [project-docs bucket](https://supabase.com/dashboard/project/raloebdeejwrxijipnij/storage/files/buckets/project-docs). See the [Storage instructions](supabase/README.md#documentation-storage).
+
 ## Manual checks
 
 Use the configured test bot name instead of MyBot. For failure cases use a local fetch stub in the test process as in [the webhook tests](test/telegram-commands.test.mjs). After each failure send /start to confirm the bot still responds.

@@ -6,10 +6,11 @@ Use Deno 2. Run the [local checks](README.md#local-checks) after changing TypeSc
 
 | Path | Purpose |
 | --- | --- |
-| `deno.json` | Defines test, deploy and webhook tasks, including permissions for local scripts. |
+| `deno.json` | Defines test, function deployment, documentation upload and webhook tasks, including permissions for local scripts. |
 | `supabase/config.jsonc` | Maps both functions to their entry points. Both handlers enforce their own POST authentication. |
 | `supabase/functions/notifications-bot/index.ts` | Routes health, echo and Telegram requests through the exported fetch handler. |
 | `supabase/functions/set-webhook/index.ts` | Authorizes the operator and registers the fixed callback URL with Telegram. |
+| `scripts/deploy-docs.ts` | Mirrors documentation to private Storage. Preview with `deno task docs:deploy --dry-run` before an authorized upload. |
 | `scripts/webhook.ts` | Calls set-webhook with the admin secret. |
 | `supabase/src/presentation/telegram.ts` | Verifies the Telegram secret, validates updates and delivers replies to the original chat and topic. |
 | `supabase/src/presentation/commands.ts` | Parses commands, selects use cases and maps results to replies. |
