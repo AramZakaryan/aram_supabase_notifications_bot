@@ -503,6 +503,11 @@
     }
   },
   "functions": {
+    "temp_for_del": {
+      "enabled": true,
+      "verify_jwt": false,
+      "entrypoint": "./functions/temp_for_del/index.ts"
+    },
     "set-webhook": {
       "enabled": true,
       // The function checks X-Webhook-Admin-Secret before calling Telegram.

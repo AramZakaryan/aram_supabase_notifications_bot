@@ -1,4 +1,5 @@
 {
+  "workspace": ["./supabase/functions/temp_for_del"],
   "tasks": {
     "start": "deno run --allow-run=supabase --allow-read=.env.local scripts/local.ts start",
     "stop": "deno run --allow-run=supabase scripts/local.ts stop",
