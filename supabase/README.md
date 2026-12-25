@@ -62,6 +62,12 @@ The [Telegram handler](src/presentation/telegram.ts) ignores edits and acknowled
 
 ## Documentation storage
 
+### Local Storage
+
+Run `deno task docs:local --dry-run` to preview the files and `deno task docs:local` to upload them to the local Storage API on port 54321. The local selection includes the hosted documentation set plus tracked project files such as source code, configuration and tests. It excludes `.env` and `.env.*` files, including the example. The task creates a private `project-docs` bucket if needed, refuses a public bucket and verifies each upload. It uses the local service role key from CLI status or the local Studio container when Auth is disabled. The key stays in memory. Open [local Storage](http://127.0.0.1:54323/project/default/storage/files) to browse the files.
+
+### Hosted Storage
+
 The [upload script](../scripts/deploy-docs.ts) targets the existing private `project-docs` bucket in `raloebdeejwrxijipnij`. Use an authenticated Supabase CLI 3 session with permission to read project API keys. The script obtains the default secret key in memory. Do not put that key in source control or in the bot configuration.
 
 1. Review `deno task docs:deploy --dry-run` from the repository root. The list includes tracked and non-ignored untracked Markdown files, the root `deno.json` and files under `docs/`, `.agents/` and `scripts/`. Review new files for sensitive information before uploading.

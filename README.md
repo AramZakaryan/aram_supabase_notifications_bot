@@ -6,24 +6,24 @@ Two Supabase Edge Functions run on Deno. Telegram sends new messages to [notific
 
 Start Docker and populate the ignored `.env.local` at the repository root using
 [.env.example](.env.example). Run `deno task start` and leave the terminal open.
-This publishes both function routes to the internet through Tailscale Funnel.
+The [local Supabase script](scripts/local.ts) works without Tailscale. Starting, stopping or restarting Supabase leaves any existing Funnel routes unchanged.
 Use a second terminal for `deno task stop` before closing the first terminal.
-Ctrl+C alone does not remove persistent routes.
+Use `deno task tunnel:stop` separately to remove public access.
 
 | Task | Effect |
 | --- | --- |
-| `deno task start` | Start Supabase, serve both functions with `.env.local`, connect Tailscale and enable Funnel. |
+| `deno task start` | Start Supabase and serve both functions with `.env.local`. |
 | `deno task status` | List this project's containers and their states without printing keys. |
 | `deno task health` | Check the local bot HTTP endpoint. |
 | `deno task functions:logs` | Follow the last 50 lines and new Edge Runtime logs. Ctrl+C ends the log viewer. |
 | `deno task functions:stop` | Stop only this project's Edge Runtime container. Both functions become unavailable. |
 | `deno task functions:start` | Serve both functions on the running stack with `.env.local`. Use this after editing secrets. |
-| `deno task stop` | Remove the two public routes, shut down the dedicated userspace daemon and stop Supabase with default data retention. |
-| `deno task restart` | Run the complete stop and start sequence, including Funnel. |
+| `deno task stop` | Stop Supabase and Edge Functions with default data retention. |
+| `deno task restart` | Restart Supabase and serve both functions with `.env.local`. |
 
 For separate control, `deno task supabase:start` runs the CLI defaults, including Edge Runtime.
 Run `deno task functions:start` to load the root `.env.local`.
-`deno task supabase:stop` stops only Supabase. Close Funnel first if it is active.
+`deno task supabase:stop` stops only Supabase.
 
 [Studio](http://127.0.0.1:54323) · [Edge Functions logs](http://127.0.0.1:54323/project/default/logs/edge-functions-logs)
 
@@ -32,9 +32,9 @@ machine, stopping the runtime interrupts bot delivery until the functions are ru
 
 ## Tailscale Funnel
 
-The Deno scripts [local.ts](scripts/local.ts) and [tunnel.ts](scripts/tunnel.ts) use curl, lsof, tailscale and tailscaled. The combined start task
-reuses the current user's daemon or starts one. The combined stop task leaves a
-daemon with other routes or different launch arguments running.
+The [tunnel script](scripts/tunnel.ts) manages Tailscale independently. It uses
+curl, lsof, tailscale and tailscaled. Funnel checks the local HTTP endpoints
+before publishing them. No tunnel command starts or stops Supabase.
 
 For manual control, use the existing userspace daemon on
 `/tmp/tailscaled.sock`. On a cold start, run `deno task tunnel:daemon` in a separate
@@ -49,6 +49,7 @@ With local functions running, use these commands from the repository root.
 | `deno task tunnel:status` | Show the configured public routes and their local targets. |
 | `deno task tunnel:health` | Request the bot health endpoint over public HTTPS. |
 | `deno task tunnel:stop` | Remove these two routes only. Leave Tailscale and Supabase running. |
+| `deno task tunnel:shutdown` | Remove the routes and disconnect and stop the dedicated daemon if it has no other routes. |
 
 The tunnel persists in the background. Stop it before reusing port 54321.
 These tasks never register a Telegram webhook. The separate `webhook` task targets the hosted project.
@@ -72,6 +73,8 @@ See the [Supabase setup guide](supabase/README.md) for secrets, project selectio
 - `deno task webhook` calls the deployed registration function. **This changes the live Telegram webhook.** Run it after initial deployment or a change to the bot, callback URL or Telegram webhook secret. Routine code updates do not require registration.
 
 ## Documentation mirror
+
+Run `deno task docs:local --dry-run` to preview the documentation and tracked project files, excluding environment files. Run `deno task docs:local` to create or reuse the private [local project-docs bucket](http://127.0.0.1:54323/project/default/storage/files/buckets/project-docs) and verify each file.
 
 Run `deno task docs:deploy --dry-run` to list files locally. Run `deno task docs:deploy` to upload and verify them in the private [project-docs bucket](https://supabase.com/dashboard/project/raloebdeejwrxijipnij/storage/files/buckets/project-docs). See the [Storage instructions](supabase/README.md#documentation-storage).
 

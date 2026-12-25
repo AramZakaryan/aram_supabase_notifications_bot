@@ -1,8 +1,8 @@
 {
   "tasks": {
-    "start": "deno run --allow-run=supabase,tailscale,tailscaled --allow-sys=uid --allow-read=/tmp/tailscaled.sock,.env.local --allow-env=HOME --allow-write=\"$HOME/.local/share/tailscale\" --allow-net=127.0.0.1:54321 scripts/local.ts start",
-    "stop": "deno run --allow-run=supabase,tailscale,lsof,ps,kill --allow-sys=uid --allow-read=/tmp/tailscaled.sock --allow-env=HOME scripts/local.ts stop",
-    "restart": "test -f .env.local && deno task stop && deno task start",
+    "start": "deno run --allow-run=supabase --allow-read=.env.local scripts/local.ts start",
+    "stop": "deno run --allow-run=supabase scripts/local.ts stop",
+    "restart": "deno run --allow-run=supabase --allow-read=.env.local scripts/local.ts restart",
     "status": "docker ps -a --filter label=com.supabase.cli.project=aram_supabase_notifications_bot --format 'table {{.Names}}\\t{{.Status}}'",
     "supabase:start": "supabase start",
     "supabase:stop": "supabase stop",
@@ -16,6 +16,8 @@
     "tunnel:status": "deno run --allow-run=tailscale --allow-sys=uid --allow-read=/tmp/tailscaled.sock scripts/tunnel.ts status",
     "tunnel:health": "deno run --allow-run=tailscale,curl --allow-sys=uid --allow-read=/tmp/tailscaled.sock scripts/tunnel.ts health",
     "tunnel:stop": "deno run --allow-run=tailscale --allow-sys=uid --allow-read=/tmp/tailscaled.sock scripts/tunnel.ts stop",
+    "tunnel:shutdown": "deno run --allow-run=tailscale,lsof,ps,kill --allow-sys=uid --allow-read=/tmp/tailscaled.sock --allow-env=HOME scripts/tunnel.ts shutdown",
+    "docs:local": "deno run --allow-read=. --allow-run=git,supabase,docker --allow-net=127.0.0.1:54321 scripts/deploy-docs.ts --local",
     "docs:deploy": "deno run --allow-read=. --allow-run=git,supabase --allow-net=raloebdeejwrxijipnij.supabase.co scripts/deploy-docs.ts",
     "deploy": "supabase functions deploy --use-api",
     "webhook": "deno run --env-file=.env --allow-env=WEBHOOK_ADMIN_SECRET --allow-net=raloebdeejwrxijipnij.supabase.co scripts/webhook.ts",

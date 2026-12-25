@@ -5,7 +5,7 @@ const origin = "http://127.0.0.1:54321";
 const bot = "/functions/v1/notifications-bot";
 const admin = "/functions/v1/set-webhook";
 
-export function hasSocket() {
+function hasSocket() {
   try {
     const file = Deno.lstatSync(socket);
     if (!file.isSocket || file.uid !== Deno.uid()) {
@@ -33,7 +33,7 @@ function daemonArgs(state = stateDirectory()) {
   ];
 }
 
-export function startDaemon() {
+function startDaemon() {
   if (hasSocket()) {
     throw new Error("Socket exists. Check deno task tunnel:status.");
   }
@@ -104,7 +104,8 @@ async function checkLocal() {
   }
 }
 
-export async function tunnel(action: string) {
+async function tunnel(action: string) {
+  if (action === "shutdown") return shutdown();
   if (action === "daemon") {
     const status = await startDaemon().status;
     if (!status.success) throw new Error("tailscaled exited");
@@ -159,7 +160,7 @@ export async function tunnel(action: string) {
   console.log(await ts("funnel", "status"));
 }
 
-export async function shutdown() {
+async function shutdown(): Promise<void> {
   if (!hasSocket()) return;
   if (JSON.parse(await ts("status", "--json")).BackendState === "Running") {
     await tunnel("stop");
