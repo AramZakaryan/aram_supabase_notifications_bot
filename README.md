@@ -32,7 +32,7 @@ machine, stopping the runtime interrupts bot delivery until the functions are ru
 
 ## Tailscale Funnel
 
-Requires Bash, jq, curl, lsof, tailscale and tailscaled. The combined start task
+The Deno scripts [local.ts](scripts/local.ts) and [tunnel.ts](scripts/tunnel.ts) use curl, lsof, tailscale and tailscaled. The combined start task
 reuses the current user's daemon or starts one. The combined stop task leaves a
 daemon with other routes or different launch arguments running.
 
@@ -58,7 +58,7 @@ These tasks never register a Telegram webhook. The separate `webhook` task targe
 Install Deno 2 and run these commands from the repository root.
 
 ```sh
-deno check supabase/functions/*/index.ts scripts/webhook.ts
+deno check supabase/functions/*/index.ts scripts/*.ts
 deno task test
 ```
 
