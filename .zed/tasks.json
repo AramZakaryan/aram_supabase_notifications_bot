@@ -1,0 +1,20 @@
+[
+  {
+    "label": "Supabase: deploy all Edge Functions (production)",
+    "command": "deno",
+    "args": [
+      "task",
+      "deploy"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "Telegram: register webhook",
+    "command": "deno",
+    "args": [
+      "task",
+      "webhook"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT"
+  }
+]

@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant TG as Telegram
+    participant Bot as Webhook
+    participant App as getDogPhoto
+    participant API as Dog CEO
+    TG->>Bot: /dog
+    Bot->>App: Request
+    App->>API: HTTPS via adapter
+    alt Valid response
+        API-->>App: Result
+        App-->>Bot: Validated data
+        Bot->>TG: sendPhoto in original topic
+        opt Photo rejected or timed out
+            Bot->>TG: sendMessage delivery warning
+        end
+    else HTTP failure, timeout or malformed data
+        App-->>Bot: Unavailable
+        Bot->>TG: sendMessage service warning
+    end
+    Bot-->>TG: HTTP 200

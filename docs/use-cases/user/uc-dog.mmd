@@ -1,0 +1,15 @@
+---
+title: Requesting a dog photo (/dog)
+---
+sequenceDiagram
+    actor U as User
+    participant B as Telegram bot
+    U->>B: /dog or /dog please
+    alt Photo delivered
+        B-->>U: One photo in the original topic without a caption
+    else Photo service unavailable
+        B-->>U: Service warning with a suggestion to try later
+    else Telegram cannot deliver the photo
+        B-->>U: Delivery warning with a suggestion to retry
+    end
+    Note over U,B: Each /Dog@MyBot request starts a fresh lookup.

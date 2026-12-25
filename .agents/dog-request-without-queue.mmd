@@ -1,0 +1,41 @@
+---
+title: Dog photo request without a queue
+---
+sequenceDiagram
+    actor U as User
+    box rgb(230,244,252) Presentation
+        participant P as Telegram command handler
+    end
+    box rgb(241,234,252) Application
+        participant A as getDogPhoto
+    end
+    box rgb(230,246,235) Adapters
+        participant T as Telegram adapter
+        participant D as Dog CEO adapter
+    end
+    participant S as Dog CEO
+    U->>P: /dog
+    P->>A: getDogPhoto()
+    A->>D: fetchDogImage()
+    D->>S: GET /api/breeds/image/random
+    alt Successful response and trusted HTTPS URL
+        S-->>D: status and message
+        D-->>A: Image URL on images.dog.ceo
+        A-->>P: Photo reply with URL
+        P->>T: sendPhoto(chatId, url, threadId)
+        alt Telegram delivers the photo
+            T-->>U: One photo without a caption
+        else Photo rejected or send timed out
+            T-->>P: Delivery error
+            P->>P: dogPresenter('delivery')
+            P->>T: sendMessage(chatId, text, threadId)
+            T-->>U: Photo delivery warning
+        end
+    else Timeout, invalid URL or provider failure
+        D-->>A: undefined
+        A-->>P: unavailable
+        P->>P: dogPresenter('unavailable')
+        P->>T: sendMessage(chatId, text, threadId)
+        T-->>U: Photo service warning
+    end
+    Note over P,T: If text delivery fails, log the update ID and acknowledge the webhook.

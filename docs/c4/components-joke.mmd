@@ -1,0 +1,11 @@
+---
+title: /joke · Request and reply
+---
+flowchart LR
+    webhook["Webhook"]:::inside --> router["Command router"]:::inside
+    router -->|"/joke"| app["getJoke"]:::inside
+    app --> adapter["JokeAPI adapter"]:::inside --> api["JokeAPI"]:::external
+    router -->|"Format text"| presenter["Joke presenter"]:::inside
+    classDef inside fill:#e5f2ff,stroke:#39749b,color:#122c40
+    classDef external fill:#f3f5f7,stroke:#77838e,color:#25313a
+    classDef annotation fill:#fffbed,stroke:#ae9d63,color:#443d24

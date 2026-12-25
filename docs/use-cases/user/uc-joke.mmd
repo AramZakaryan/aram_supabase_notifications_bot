@@ -1,0 +1,19 @@
+---
+title: Getting a safe joke (/joke)
+---
+sequenceDiagram
+    actor U as User
+    participant B as Telegram bot
+    U->>B: /joke or /joke programming
+    alt One part
+        B-->>U: Original English joke
+    else Two parts
+        B-->>U: Setup, blank line, punchline
+    else Unknown category or no safe matches
+        B-->>U: Category name and usage example
+    else Extra words after the category
+        B-->>U: Format hint and /joke programming example
+    else Service unavailable or invalid response
+        B-->>U: Try again later
+    end
+    Note over U,B: /Joke@MyBot PROGRAMMING selects Programming in a group.

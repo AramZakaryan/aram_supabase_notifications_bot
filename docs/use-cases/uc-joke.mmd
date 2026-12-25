@@ -1,0 +1,25 @@
+sequenceDiagram
+    participant TG as Telegram
+    participant Bot as Webhook
+    participant App as getJoke
+    participant API as JokeAPI
+    TG->>Bot: /joke
+    Bot->>App: Request
+    alt Extra arguments or unknown category
+        App-->>Bot: Invalid format or unknown category
+        Bot->>TG: Format hint
+    else Valid request
+        App->>API: HTTPS via adapter
+        alt Valid response
+            API-->>App: Result
+            App-->>Bot: Validated data
+            Bot->>TG: sendMessage with one or two parts
+        else No safe match
+            App-->>Bot: No matching category or safe joke
+            Bot->>TG: Category error and format hint
+        else HTTP failure, timeout or malformed data
+            App-->>Bot: Unavailable
+            Bot->>TG: sendMessage service warning
+        end
+    end
+    Bot-->>TG: HTTP 200

@@ -1,0 +1,38 @@
+---
+title: Safe joke request without a queue
+---
+sequenceDiagram
+    actor U as User
+    box rgb(230,244,252) Presentation
+        participant P as Telegram command handler
+    end
+    box rgb(241,234,252) Application
+        participant A as getJoke
+    end
+    box rgb(230,246,235) Adapters
+        participant T as Telegram adapter
+        participant J as Joke adapter
+    end
+    participant S as JokeAPI
+    U->>P: /joke [category]
+    P->>A: getJoke(args)
+    alt Extra arguments or unknown category
+        A-->>P: invalid or not-found
+    else Known category or no argument
+        A->>A: Normalize category or select Any
+        A->>J: fetchJoke(category)
+        J->>S: GET /joke/{category}?safe-mode
+        alt Safe joke with valid text
+            S-->>J: Single or two-part joke
+            J-->>A: single or twopart
+        else No safe match
+            S-->>J: HTTP 400 or 2xx with error code 106
+            J-->>A: empty
+        else Timeout, other error or unsafe payload
+            J-->>A: unavailable
+        end
+        A-->>P: Joke, not-found or unavailable
+    end
+    P->>P: text = jokePresenter(result)
+    P->>T: sendMessage(chatId, text, threadId)
+    T-->>U: Joke, format hint or service warning

@@ -1,0 +1,13 @@
+---
+title: Greeting a user (/start)
+---
+sequenceDiagram
+    actor U as User
+    participant B as Telegram bot
+    U->>B: /start
+    alt First name available
+        B-->>U: Russian greeting with first name<br/>Examples for /convert, /weather, /compare, /joke programming and /dog
+    else No first name
+        B-->>U: Russian greeting without a name<br/>Examples for /convert, /weather, /compare, /joke programming and /dog
+    end
+    Note over U,B: Also accepts /START and /start@MyBot.

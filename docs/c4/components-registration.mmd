@@ -1,0 +1,18 @@
+---
+title: Webhook registration
+---
+flowchart LR
+    task["deno task webhook<br/>scripts/webhook.ts"]:::external
+    ui["Dashboard · Test"]:::external
+    subgraph fn["set-webhook · Deno"]
+        auth["Require POST and verify<br/>X-Webhook-Admin-Secret"]:::inside
+        config["Read bot token and webhook secret<br/>Use fixed notifications-bot URL"]:::inside
+        register["Register message updates<br/>15 second timeout"]:::inside
+        auth --> config --> register
+    end
+    task --> auth
+    ui --> auth
+    register -->|"HTTPS setWebhook"| tg["Telegram Bot API"]:::external
+    classDef inside fill:#e5f2ff,stroke:#39749b,color:#122c40
+    classDef external fill:#f3f5f7,stroke:#77838e,color:#25313a
+    classDef annotation fill:#fffbed,stroke:#ae9d63,color:#443d24

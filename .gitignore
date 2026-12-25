@@ -1,0 +1,13 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+.npmrc
+node_modules/
+!.zed/
+
+# Track the bot sequence diagrams even when .agents is ignored globally.
+!/.agents/
+/.agents/*
+!/.agents/*.mmd
+!/.agents/*.png
