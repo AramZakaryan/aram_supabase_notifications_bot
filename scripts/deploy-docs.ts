@@ -22,6 +22,8 @@ async function files() {
     ":(icase)*.md",
     "docs/",
     ".agents/",
+    "scripts/",
+    "deno.json",
   ]);
   const paths: string[] = [];
   for (const path of new Set(list.split("\0").filter(Boolean))) {
@@ -91,7 +93,9 @@ async function deploy(paths: string[]) {
         ? "image/png"
         : /\.md$/i.test(path)
         ? "text/markdown"
-        : path.endsWith(".mmd")
+        : path === "deno.json"
+        ? "application/json"
+        : /\.(mmd|sh|ts)$/i.test(path)
         ? "text/plain"
         : "application/octet-stream";
       const result = await request("/object/" + name, {
