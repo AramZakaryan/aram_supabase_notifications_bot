@@ -1,14 +1,17 @@
 {
-  "workspace": ["./supabase/functions/temp_for_del"],
+  "importMap": "./supabase/functions/temp_for_del/deno.json",
   "tasks": {
-    "start": "deno run --allow-run=supabase --allow-read=.env.local scripts/local.ts start",
+    "start": "deno run --allow-run=supabase,docker --allow-read=.env.local scripts/local.ts start",
     "stop": "deno run --allow-run=supabase scripts/local.ts stop",
-    "restart": "deno run --allow-run=supabase --allow-read=.env.local scripts/local.ts restart",
+    "restart": "deno run --allow-run=supabase,docker,psql --allow-read=.env.local,supabase/seeds scripts/local.ts restart",
     "status": "docker ps -a --filter label=com.supabase.cli.project=aram_supabase_notifications_bot --format 'table {{.Names}}\\t{{.Status}}'",
-    "supabase:start": "supabase start",
+    "supabase:start": "deno run --allow-run=supabase,docker scripts/local.ts supabase:start",
     "supabase:stop": "supabase stop",
+    "db:seed": "deno run --allow-run=psql --allow-read=supabase/seeds scripts/local.ts seed",
+    "db:types": "supabase gen types typescript --schema public > supabase/src/database.types.ts",
     "functions:start": "supabase functions serve --env-file .env.local",
     "functions:stop": "docker stop supabase_edge_runtime_aram_supabase_notifications_bot",
+    "functions:restart": "deno task functions:stop && deno task functions:start",
     "functions:logs": "docker logs --tail 50 --follow supabase_edge_runtime_aram_supabase_notifications_bot",
     "health": "curl -fsS http://127.0.0.1:54321/functions/v1/notifications-bot/health",
     "tunnel:daemon": "deno run --allow-run=tailscale,tailscaled --allow-sys=uid --allow-read=/tmp/tailscaled.sock --allow-env=HOME --allow-write=\"$HOME/.local/share/tailscale\" scripts/tunnel.ts daemon",
@@ -22,6 +25,6 @@
     "docs:deploy": "deno run --allow-read=. --allow-run=git,supabase --allow-net=raloebdeejwrxijipnij.supabase.co scripts/deploy-docs.ts",
     "deploy": "supabase functions deploy --use-api",
     "webhook": "deno run --env-file=.env --allow-env=WEBHOOK_ADMIN_SECRET --allow-net=raloebdeejwrxijipnij.supabase.co scripts/webhook.ts",
-    "test": "deno test --allow-env=TELEGRAM_BOT_TOKEN,TELEGRAM_WEBHOOK_SECRET,TELEGRAM_BOT_USERNAME,WEATHER_API_KEY,WEBHOOK_ADMIN_SECRET test/"
+    "test": "deno test --allow-env=TELEGRAM_BOT_TOKEN,TELEGRAM_WEBHOOK_SECRET,TELEGRAM_BOT_USERNAME,WEATHER_API_KEY,WEBHOOK_ADMIN_SECRET,SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY test/"
   }
 }

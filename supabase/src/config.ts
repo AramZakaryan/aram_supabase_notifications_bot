@@ -11,3 +11,12 @@ export function weatherKey() {
 export function botUsername() {
   return Deno.env.get("TELEGRAM_BOT_USERNAME")?.trim().toLowerCase();
 }
+
+export function supabaseConfig() {
+  const url = Deno.env.get("SUPABASE_URL");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !serviceRoleKey) {
+    throw new Error("Missing Supabase configuration.");
+  }
+  return { url, serviceRoleKey };
+}
